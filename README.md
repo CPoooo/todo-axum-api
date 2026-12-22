@@ -3,6 +3,8 @@
 A Todo API in Rust, built with Axum and Postgres. The same handlers also run
 inside a web page as WebAssembly, so you can try the API without a server.
 
+**[Try it in your browser](https://cpoooo.github.io/todo-axum-api/)**
+
 ![The page after a request with a misspelled field: the todos are on the left, and on the right are the request and the API's answer, which names the wrong field](docs/page.png)
 
 ## Run it
