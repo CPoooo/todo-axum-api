@@ -1,0 +1,127 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e3ecee, #0d2229);
+  --ink: light-dark(#10303b, #dcebee);
+  --soft: light-dark(#436470, #9bb7bf);
+  --line: light-dark(#a9c0c7, #2f505b);
+  --field: light-dark(#fff, #143039);
+  --action: light-dark(#123c4a, #ffd166);
+  --on-action: light-dark(#fff, #10303b);
+  /* The wire stays dark in both modes: it's the inside of the machine. */
+  --wire: #123c4a;
+  --wire-deep: #0b2a35;
+  --wire-ink: #e6f1f3;
+  --wire-soft: #a3c2cb;
+  --wire-line: #3c6877;
+  --yes: #8fe3b0;
+  --no: #ffb199;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--page);
+  color: var(--ink);
+}
+
+header { max-width: 44rem; margin-bottom: 2rem; }
+h1 { margin: 0 0 0.75rem; font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { margin: 0 0 0.75rem; font-size: 1.125rem; }
+p { margin: 0; text-wrap: pretty; }
+header p, footer, .mistakes p, #empty { color: var(--soft); }
+
+main { display: grid; gap: 2rem; }
+@media (min-width: 52rem) {
+  main {
+    grid-template: "todos wire" auto "mistakes wire" 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    gap: 2.5rem 3rem;
+  }
+  .todos { grid-area: todos; }
+  .wire { grid-area: wire; align-self: start; position: sticky; top: 1.5rem; }
+  .mistakes { grid-area: mistakes; }
+}
+
+.row { display: flex; gap: 0.5rem; }
+.row input { flex: 1; min-width: 0; }
+label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+input, select, textarea, button { font: inherit; color: inherit; border-radius: 6px; }
+input:not([type="checkbox"]), select, textarea {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--action);
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 600;
+  cursor: pointer;
+}
+button.quiet, #mistakes button { background: none; color: inherit; border-color: var(--line); font-weight: 400; }
+button:hover { filter: brightness(1.15); }
+button.quiet:hover, #mistakes button:hover { border-color: currentColor; filter: none; }
+:focus-visible { outline: 3px solid #e09f1f; outline-offset: 2px; }
+
+#list { list-style: none; margin: 1rem 0; padding: 0; }
+#list li { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--line); }
+#list input { flex: none; width: 1.375rem; height: 1.375rem; margin: 0; accent-color: var(--action); }
+#list label { flex: 1; min-width: 0; margin: 0; padding: 0.75rem 0; font-size: 1rem; overflow-wrap: anywhere; cursor: pointer; }
+#list input:checked + label { color: var(--soft); text-decoration: line-through; }
+#list button { border-color: transparent; padding-inline: 0.5rem; color: var(--soft); }
+#empty { margin-top: 1rem; }
+
+.wire {
+  color-scheme: dark;
+  --line: var(--wire-line);
+  --field: var(--wire-deep);
+  --action: #ffd166;
+  --on-action: #10303b;
+  padding: 1.25rem;
+  border-radius: 12px;
+  background: var(--wire);
+  color: var(--wire-ink);
+}
+.wire input, .wire select, .wire textarea, .wire pre { font-family: var(--code); }
+.wire select { padding-inline: 0.5rem; }
+.wire textarea { display: block; width: 100%; resize: vertical; }
+#body-field { margin-top: 0.75rem; }
+#request { margin-bottom: 1.5rem; }
+#status { color: var(--wire-soft); }
+#status strong { font-size: 1.25rem; }
+#status.good strong { color: var(--yes); }
+#status.bad, #status.bad strong { color: var(--no); }
+#answer {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  min-height: 8rem;
+  max-height: 24rem;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--wire-deep);
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#mistakes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+footer { margin-top: 3rem; font-size: 0.9375rem; }
+a { color: var(--ink); }
+
+/* Small phones: iOS zooms in on anything under 16px, so fields keep full size. */
+@media (max-width: 26rem) {
+  .wire { margin-inline: -0.5rem; padding: 1rem; }
+  .wire .row { flex-wrap: wrap; }
+  .wire .row input { flex-basis: 55%; }
+  .wire .row button { flex: 1 0 100%; }
+}

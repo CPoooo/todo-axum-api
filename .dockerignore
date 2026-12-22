@@ -1,0 +1,6 @@
+.env
+.git
+target
+browser/dist
+browser/node_modules
+rust-toolchain.toml

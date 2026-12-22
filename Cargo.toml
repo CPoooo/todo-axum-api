@@ -1,6 +1,56 @@
 [package]
 name = "todo-axum-api"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
+default-run = "todo-axum-api"
+publish = false
+
+[workspace]
+members = ["browser"]
+
+[features]
+default = ["server"]
+# Everything that needs an operating system: the port, Postgres and the logs.
+# The browser build leaves it out and keeps the same routes and handlers.
+server = [
+    "axum/http1",
+    "axum/tokio",
+    "dep:dotenvy",
+    "dep:sqlx",
+    "dep:tokio",
+    "dep:tower-http",
+    "dep:tracing-subscriber",
+]
+
+[[bin]]
+name = "todo-axum-api"
+path = "src/main.rs"
+required-features = ["server"]
 
 [dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["json", "query"] }
+chrono = { version = "0.4.46", default-features = false, features = ["now", "serde", "wasmbind"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+
+dotenvy = { version = "0.15.7", optional = true }
+sqlx = { version = "0.9.1", default-features = false, features = ["chrono", "macros", "migrate", "postgres", "runtime-tokio"], optional = true }
+tokio = { version = "1.55", features = ["macros", "net", "rt-multi-thread", "signal", "time"], optional = true }
+tower-http = { version = "0.7.1", features = ["timeout", "trace"], optional = true }
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"], optional = true }
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tokio = { version = "1.55", features = ["macros", "rt"] }
+tower = { version = "0.5.3", features = ["util"] }
+ureq = { version = "3.6", default-features = false, features = ["json"] }
+
+# The browser downloads the WebAssembly, so that build is made small.
+[profile.browser]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
