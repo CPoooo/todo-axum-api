@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todo API in Rust, running in your browser</title>
+    <meta
+      name="description"
+      content="A Todo API written in Rust with Axum. Its real handlers run inside this page as WebAssembly, so you can try it with no server and no account."
+    />
+    <!-- The page may only load its own files. Nothing you type can be sent anywhere. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self'; img-src data:"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23123c4a'/%3E%3Cpath d='M4 8.5l3 3 5-7' fill='none' stroke='%23ffd166' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>A Todo API, running in this tab</h1>
+      <p>
+        It’s written in Rust with Axum. The handlers that answer you here are
+        the ones the server runs, compiled to WebAssembly. There’s no server
+        behind this page and no account, and your todos stay in this browser.
+      </p>
+    </header>
+
+    <main>
+      <section class="todos" aria-labelledby="todos-title">
+        <h2 id="todos-title">Todos</h2>
+        <form id="add">
+          <label for="title">New todo</label>
+          <div class="row">
+            <input id="title" autocomplete="off" enterkeyhint="done" />
+            <button>Add</button>
+          </div>
+        </form>
+        <p id="empty">Nothing here yet. Add one and watch the request it makes.</p>
+        <ul id="list"></ul>
+        <button id="reset" class="quiet" hidden>Delete everything and start over</button>
+      </section>
+
+      <section class="wire" aria-labelledby="wire-title">
+        <h2 id="wire-title">Request</h2>
+        <form id="request">
+          <div class="row">
+            <label class="hidden" for="method">Method</label>
+            <select id="method">
+              <option>GET</option>
+              <option>POST</option>
+              <option>PATCH</option>
+              <option>DELETE</option>
+            </select>
+            <label class="hidden" for="path">Path</label>
+            <input id="path" value="/todos" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <button>Send</button>
+          </div>
+          <div id="body-field" hidden>
+            <label for="body">JSON body</label>
+            <textarea id="body" rows="3" autocapitalize="off" spellcheck="false"></textarea>
+          </div>
+        </form>
+
+        <h2>Response</h2>
+        <p id="status" role="status">Loading the API…</p>
+        <pre id="answer" tabindex="0" aria-label="Response body"></pre>
+      </section>
+
+      <section class="mistakes" aria-labelledby="mistakes-title">
+        <h2 id="mistakes-title">Try to break it</h2>
+        <p>Each of these sends a bad request. The API should say exactly what’s wrong.</p>
+        <div id="mistakes"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        On a server, the same handlers keep todos in Postgres.
+        <a href="https://github.com/CPoooo/todo-axum-api">Read the code</a>
+      </p>
+    </footer>
+  </body>
+</html>

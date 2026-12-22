@@ -1,10 +1,37 @@
-services: 
+services:
   db:
-    image: postgres
+    image: postgres:17
     restart: always
     # set shared memory limit when using docker compose
     shm_size: 128mb
-    env_file: "/.env"
-      
-volumes: 
+    env_file: .env
+    environment:
+      POSTGRES_DB: todos
+    ports:
+      # Only this machine can connect.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - todo-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready --username postgres --dbname todos --host 127.0.0.1
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  api:
+    build: .
+    restart: always
+    env_file: .env
+    environment:
+      # Inside Docker the database is called db, not localhost.
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/todos
+      HOST: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
   todo-volume:

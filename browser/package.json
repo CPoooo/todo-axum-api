@@ -1,0 +1,13 @@
+{
+  "name": "todo-axum-browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "./build.sh",
+    "start": "node serve.mjs",
+    "test": "node --test page.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}

@@ -1,0 +1,122 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  api:
+    name: API on Postgres and in memory
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: api-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets -- --deny warnings
+      - run: cargo test --locked
+
+  docker:
+    name: Todos survive docker compose down
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose up --detach --wait --build
+      - name: Add a todo, stop everything, start again and look for it
+        run: |
+          ask() { curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-all-errors "$@"; }
+          ask http://localhost:3000/health
+          ask http://localhost:3000/todos --json '{"title": "Still here"}'
+          docker compose down
+          docker compose up --detach --wait
+          ask http://localhost:3000/todos | tee /dev/stderr | grep --quiet '"title":"Still here"'
+      - if: failure()
+        run: docker compose logs
+
+  browser:
+    name: Page in a real browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.pages.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin/wasm-bindgen
+            ~/.cargo/registry
+            target
+          key: browser-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: >
+          cargo clippy --locked --package todo-axum-browser
+          --target wasm32-unknown-unknown -- --deny warnings
+      - run: command -v wasm-bindgen || cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: browser/build.sh
+      - run: npm ci && npm test
+        working-directory: browser
+      - name: See whether GitHub Pages is switched on
+        id: pages
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = workflow ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The page is built but not published. Choose Settings > Pages > Source: GitHub Actions, then run this again."
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.publish == 'true'
+        with:
+          path: browser/dist
+
+  publish:
+    name: Publish the page
+    needs: [api, docker, browser]
+    if: needs.browser.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
